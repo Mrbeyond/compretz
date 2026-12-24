@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>compretz — Image Compressor</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="compretz home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>compretz</span>
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-button" id="settingsButton" type="button" aria-label="Compression settings" title="Compression settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.42 1.42-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.04 1.56V20h-2v-.48A1.7 1.7 0 0 0 12.34 18a1.7 1.7 0 0 0-1.88.34l-.06.06-1.42-1.42.06-.06A1.7 1.7 0 0 0 9.38 15a1.7 1.7 0 0 0-1.56-1.04H7.3v-2h.52A1.7 1.7 0 0 0 9.38 10.9a1.7 1.7 0 0 0-.34-1.88l-.06-.06L10.4 7.54l.06.06A1.7 1.7 0 0 0 12.34 7.26 1.7 1.7 0 0 0 13.38 5.7V5.2h2v.5A1.7 1.7 0 0 0 16.44 7.26a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.42 1.42-.06.06A1.7 1.7 0 0 0 19.4 10.22 1.7 1.7 0 0 0 20.96 11.26h.54v2h-.54A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+        </button>
+        <button class="close-button" id="closeAppButton" type="button">Close app</button>
+      </div>
+    </header>
+
+    <section class="setup" id="setupSection" aria-labelledby="setupTitle" hidden>
+      <div class="heading setup-heading">
+        <p class="eyebrow">First-time setup</p>
+        <h1 id="setupTitle">Install required tools</h1>
+        <p>compretz needs these local codecs to process your images.</p>
+      </div>
+
+      <div class="dependency-card" id="dependencyCard">
+        <div class="dependency-header">
+          <h2>Missing dependencies</h2>
+          <span id="dependencyCount"></span>
+        </div>
+        <div class="dependency-list" id="dependencyList"></div>
+      </div>
+
+      <div id="installChoices">
+        <h2 class="choice-title">How should the installation be handled?</h2>
+        <div class="retention-options">
+          <label class="retention-option">
+            <input type="radio" name="retention" value="keep" checked>
+            <span>
+              <strong>Keep installation for future use</strong>
+              <small>Leave the codecs available on this machine.</small>
+            </span>
+          </label>
+          <label class="retention-option">
+            <input type="radio" name="retention" value="cleanup">
+            <span>
+              <strong>Clean up when the app stops</strong>
+              <small>Remove the managed codecs when this app closes.</small>
+            </span>
+          </label>
+        </div>
+        <div class="setup-actions">
+          <button class="primary-button" id="installButton" type="button">Install dependencies</button>
+          <button class="secondary-button" id="quitButton" type="button">Quit app</button>
+        </div>
+      </div>
+
+      <div class="setup-progress" id="setupProgress" hidden>
+        <div class="progress-track"><div class="progress-bar indeterminate" id="setupProgressBar"></div></div>
+        <p id="setupProgressText">Installing dependencies…</p>
+      </div>
+
+      <div class="setup-success" id="setupSuccess" hidden>
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <h2>Setup complete</h2>
+        <p id="setupSuccessText">All required tools are ready.</p>
+        <button class="primary-button" id="continueButton" type="button">Continue to compressor</button>
+      </div>
+
+      <div class="setup-error" id="setupError" hidden>
+        <h2>Installation could not finish</h2>
+        <p id="setupErrorText"></p>
+        <button class="secondary-button" id="retryButton" type="button">Try again</button>
+        <button class="text-button" id="errorQuitButton" type="button">Quit app</button>
+      </div>
+    </section>
+
+    <section class="workspace" id="compressorSection" aria-labelledby="pageTitle" hidden>
+      <div class="heading">
+        <h1 id="pageTitle">Compress images</h1>
+        <p>PNG, JPG, and WebP. Your files stay private on this server.</p>
+      </div>
+
+      <div class="settings" id="settingsPanel" hidden>
+        <label for="modeSelect">Compression mode</label>
+        <select id="modeSelect">
+          <option value="smart" selected>Smart — smallest result</option>
+          <option value="web">Web — near-lossless</option>
+          <option value="lossless">Lossless — strict</option>
+        </select>
+        <label class="check-label"><input type="checkbox" id="stripMeta"> Strip metadata</label>
+      </div>
+
+      <input type="file" id="fileInput" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" multiple hidden>
+      <button class="dropzone" id="dropzone" type="button">
+        <span class="upload-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+        </span>
+        <span class="dropzone-title">Drop images here</span>
+        <span class="dropzone-subtitle">or click to browse · paste with <kbd>⌘</kbd><kbd>V</kbd></span>
+      </button>
+
+      <section class="files-section" id="filesSection" hidden aria-labelledby="filesTitle">
+        <div class="section-header">
+          <h2 id="filesTitle">Files <span id="fileCount"></span></h2>
+          <div class="file-header-actions">
+            <button class="text-button" id="clearButton" type="button">Clear all</button>
+            <button class="secondary-button" id="downloadAllButton" type="button" hidden>Download all (.zip)</button>
+          </div>
+        </div>
+        <div class="file-list" id="fileList"></div>
+        <button class="primary-button" id="compressButton" type="button">Compress images</button>
+      </section>
+    </section>
+  </main>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
